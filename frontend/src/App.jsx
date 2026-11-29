@@ -224,41 +224,43 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 relative z-10">
-        {activeTab === 'dashboard' && (
-          <Dashboard
-            guardName={guardName}
-            guardId={guardId}
-            onNavigateAbout={() => setActiveTab('about')}
-          />
-        )}
-        {activeTab === 'archives' && (
-          <ArchivesSection
-            animatronics={effectiveAnimatronics}
-            onRefresh={fetchAnimatronics}
-            isLoading={isLoadingArchives}
-          />
-        )}
-        {activeTab === 'about' && <AboutSection />}
+        <div key={activeTab} className="animate-tab-enter">
+          {activeTab === 'dashboard' && (
+            <Dashboard
+              guardName={guardName}
+              guardId={guardId}
+              onNavigateAbout={() => setActiveTab('about')}
+            />
+          )}
+          {activeTab === 'archives' && (
+            <ArchivesSection
+              animatronics={effectiveAnimatronics}
+              onRefresh={fetchAnimatronics}
+              isLoading={isLoadingArchives}
+            />
+          )}
+          {activeTab === 'about' && <AboutSection />}
 
-        {activeTab === 'series' && (
-          <SeriesGameSection
-            animatronics={effectiveAnimatronics}
-            onNavigateArchives={() => setActiveTab('archives')}
-          />
-        )}
+          {activeTab === 'series' && (
+            <SeriesGameSection
+              animatronics={effectiveAnimatronics}
+              onNavigateArchives={() => setActiveTab('archives')}
+            />
+          )}
 
-        {activeTab === 'tools' && (
-          <ToolsSection tools={effectiveTools} setTools={setTools} />
-        )}
+          {activeTab === 'tools' && (
+            <ToolsSection tools={effectiveTools} setTools={setTools} />
+          )}
 
-        {activeTab === 'story' && (
-          <StoryGameSection
-            animatronicsCount={effectiveAnimatronics.length}
-            onNavigateArchives={() => setActiveTab('archives')}
-          />
-        )}
-        {activeTab === 'map' && <MapSection animatronics={effectiveAnimatronics} />}
-        {activeTab === 'camera' && <CameraSection />}
+          {activeTab === 'story' && (
+            <StoryGameSection
+              animatronicsCount={effectiveAnimatronics.length}
+              onNavigateArchives={() => setActiveTab('archives')}
+            />
+          )}
+          {activeTab === 'map' && <MapSection animatronics={effectiveAnimatronics} />}
+          {activeTab === 'camera' && <CameraSection />}
+        </div>
       </main>
 
       {/* Profile Popup Modal */}

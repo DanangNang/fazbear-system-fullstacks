@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { KeyRound, User, AlertTriangle, Lock, Terminal } from 'lucide-react';
+import { KeyRound, User, AlertTriangle, Lock, Terminal, CheckCircle2 } from 'lucide-react';
 import { validateCredentials, formatSecurityId, formatGuardName } from '../utils/security';
 
 export default function LoginPage({ onLogin }) {
@@ -7,9 +7,11 @@ export default function LoginPage({ onLogin }) {
   const [securityId, setSecurityId] = useState('');
   const [errorMessage, setErrorMessage] = useState('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedDemo, setSelectedDemo] = useState('');
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setErrorMessage('');
 
     const validation = validateCredentials(guardName, securityId);
@@ -24,26 +26,31 @@ export default function LoginPage({ onLogin }) {
         name: formatGuardName(guardName),
         id: formatSecurityId(securityId),
       });
-      setIsSubmitting(false);
-    }, 300);
+    }, 360);
   };
 
   const handleQuickDemo = (demoName, demoId) => {
+    if (isSubmitting) return;
     setGuardName(demoName);
     setSecurityId(demoId);
+    setSelectedDemo(demoId);
     setErrorMessage('');
   };
 
   return (
-    <div className="min-h-screen bg-[#0A0A0A] flex flex-col items-center justify-center p-4 relative overflow-hidden select-none">
+    <div
+      className={`min-h-screen bg-[#0A0A0A] flex flex-col items-center justify-center p-4 relative overflow-hidden select-none ${
+        isSubmitting ? 'animate-login-exit' : ''
+      }`}
+    >
       {/* Industrial carbon-black grid & orange ambient backlight */}
       <div className="absolute inset-0 bg-[radial-gradient(#222222_1px,transparent_1px)] [background-size:24px_24px] opacity-40 pointer-events-none" />
-      <div className="absolute w-[500px] h-[500px] bg-[#EA580C]/8 rounded-full blur-[120px] pointer-events-none -top-24 -left-24" />
+      <div className="absolute w-[500px] h-[500px] bg-[#EA580C]/8 rounded-full blur-[120px] pointer-events-none -top-24 -left-24 animate-pulse" />
       <div className="absolute w-[400px] h-[400px] bg-[#EA580C]/5 rounded-full blur-[100px] pointer-events-none -bottom-20 -right-20" />
       <div className="crt-overlay absolute inset-0 pointer-events-none" />
 
       {/* Top system terminal bar */}
-      <div className="w-full max-w-md mb-4 flex items-center justify-between text-xs text-[#A3A3A3] font-mono border-b border-[#2E2E2E] pb-2">
+      <div className="w-full max-w-md mb-4 flex items-center justify-between text-xs text-[#A3A3A3] font-mono border-b border-[#2E2E2E] pb-2 animate-login-enter">
         <span className="flex items-center gap-1.5">
           <span className="w-2 h-2 rounded-full bg-[#EA580C] animate-pulse inline-block shadow-[0_0_8px_#EA580C]" />
           SEC_TERMINAL_07 // LIVE
@@ -52,13 +59,13 @@ export default function LoginPage({ onLogin }) {
       </div>
 
       {/* Main Login Card */}
-      <div className="w-full max-w-md bg-[#141414] border border-[#2E2E2E] hover:border-[#EA580C]/40 rounded-xl shadow-2xl p-6 sm:p-8 relative z-10 transition-colors">
+      <div className="w-full max-w-md bg-[#141414] border border-[#2E2E2E] hover:border-[#EA580C]/40 rounded-xl shadow-2xl p-6 sm:p-8 relative z-10 transition-colors animate-login-enter">
         {/* Fazbear Archives Logo & Header */}
         <div className="text-center mb-6">
-          <div className="inline-flex items-center justify-center w-16 h-16 rounded-xl bg-[#1F1F1F] border border-[#2E2E2E] text-[#EA580C] mb-3 relative group shadow-inner">
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-xl bg-[#1F1F1F] border border-[#2E2E2E] text-[#EA580C] mb-3 relative group shadow-inner transition-transform duration-300 hover:scale-105">
             {/* Stylized Fazbear Top Hat & Shield Emblem in Orange & Black */}
             <svg
-              className="w-10 h-10 transition-transform group-hover:scale-105"
+              className="w-10 h-10 transition-transform duration-300 group-hover:scale-105"
               viewBox="0 0 64 64"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
@@ -95,7 +102,7 @@ export default function LoginPage({ onLogin }) {
               <circle cx="27" cy="27" r="1.5" fill="#FB923C" />
               <circle cx="37" cy="27" r="1.5" fill="#FB923C" />
             </svg>
-            <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-[#EA580C] rounded-full border-2 border-[#141414] shadow-[0_0_6px_#EA580C]" />
+            <div className="absolute -bottom-1 -right-1 w-3.5 h-3.5 bg-[#EA580C] rounded-full border-2 border-[#141414] shadow-[0_0_6px_#EA580C] animate-pulse" />
           </div>
 
           <h1 className="text-2xl font-bold tracking-wider text-[#F5F5F5] uppercase font-['Chakra_Petch',sans-serif]">
@@ -113,7 +120,7 @@ export default function LoginPage({ onLogin }) {
         {errorMessage && (
           <div
             role="alert"
-            className="mb-5 p-3 rounded-lg bg-[#EA580C]/15 border border-[#EA580C] flex items-start gap-2.5 text-xs text-[#F5F5F5]"
+            className="mb-5 p-3 rounded-lg bg-[#EA580C]/15 border border-[#EA580C] flex items-start gap-2.5 text-xs text-[#F5F5F5] animate-modal-pop"
           >
             <AlertTriangle className="w-4 h-4 text-[#EA580C] shrink-0 mt-0.5" />
             <div>
@@ -143,10 +150,11 @@ export default function LoginPage({ onLogin }) {
                 value={guardName}
                 onChange={(e) => {
                   setGuardName(e.target.value);
+                  setSelectedDemo('');
                   if (errorMessage) setErrorMessage('');
                 }}
                 placeholder="Enter Guard Full Name (e.g. Mike Schmidt)"
-                className="w-full pl-10 pr-4 py-2.5 bg-[#1F1F1F] border border-[#2E2E2E] rounded-lg text-sm text-[#F5F5F5] placeholder-[#A3A3A3]/60 focus:outline-none focus:border-[#EA580C] focus:ring-1 focus:ring-[#EA580C] transition-colors"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#1F1F1F] border border-[#2E2E2E] rounded-lg text-sm text-[#F5F5F5] placeholder-[#A3A3A3]/60 focus:outline-none focus:border-[#EA580C] focus:ring-1 focus:ring-[#EA580C] transition-all duration-200"
                 autoComplete="off"
               />
             </div>
@@ -170,10 +178,11 @@ export default function LoginPage({ onLogin }) {
                 value={securityId}
                 onChange={(e) => {
                   setSecurityId(e.target.value);
+                  setSelectedDemo('');
                   if (errorMessage) setErrorMessage('');
                 }}
                 placeholder="Enter Security ID (e.g. FAZ-8701)"
-                className="w-full pl-10 pr-4 py-2.5 bg-[#1F1F1F] border border-[#2E2E2E] rounded-lg text-sm text-[#F5F5F5] font-mono placeholder-[#A3A3A3]/60 uppercase focus:outline-none focus:border-[#EA580C] focus:ring-1 focus:ring-[#EA580C] transition-colors"
+                className="w-full pl-10 pr-4 py-2.5 bg-[#1F1F1F] border border-[#2E2E2E] rounded-lg text-sm text-[#F5F5F5] font-mono placeholder-[#A3A3A3]/60 uppercase focus:outline-none focus:border-[#EA580C] focus:ring-1 focus:ring-[#EA580C] transition-all duration-200"
                 autoComplete="off"
               />
             </div>
@@ -183,9 +192,9 @@ export default function LoginPage({ onLogin }) {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full mt-2 py-3 px-4 bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.99] text-[#F5F5F5] font-bold text-sm uppercase tracking-wider rounded-lg transition-all flex items-center justify-center gap-2 border border-[#EA580C] shadow-lg shadow-[#EA580C]/25 cursor-pointer disabled:opacity-70 disabled:cursor-not-allowed"
+            className="w-full mt-2 py-3 px-4 bg-[#EA580C] hover:bg-[#C2410C] active:scale-[0.98] text-[#F5F5F5] font-bold text-sm uppercase tracking-wider rounded-lg transition-all duration-200 flex items-center justify-center gap-2 border border-[#EA580C] shadow-lg shadow-[#EA580C]/25 cursor-pointer disabled:opacity-80 disabled:cursor-not-allowed"
           >
-            <Lock className="w-4 h-4" />
+            <Lock className={`w-4 h-4 ${isSubmitting ? 'animate-spin' : ''}`} />
             <span>{isSubmitting ? 'Verifying Authorization...' : 'Access System'}</span>
           </button>
         </form>
@@ -200,18 +209,36 @@ export default function LoginPage({ onLogin }) {
             <button
               type="button"
               onClick={() => handleQuickDemo('Nearbys', 'FAZ-0001')}
-              className="p-2 rounded bg-[#1F1F1F] hover:bg-[#2A2A2A] hover:border-[#EA580C]/50 border border-[#2E2E2E] text-left transition-colors text-[11px] cursor-pointer"
+              className={`p-2 rounded border text-left transition-all duration-200 text-[11px] cursor-pointer active:scale-[0.98] flex items-center justify-between ${
+                selectedDemo === 'FAZ-0001'
+                  ? 'bg-[#EA580C]/15 border-[#EA580C] shadow-[0_0_12px_rgba(234,88,12,0.2)]'
+                  : 'bg-[#1F1F1F] hover:bg-[#2A2A2A] hover:border-[#EA580C]/50 border-[#2E2E2E]'
+              }`}
             >
-              <div className="font-semibold text-[#F5F5F5]">Nearbys</div>
-              <div className="text-[#FB923C] font-mono">FAZ-0001</div>
+              <div>
+                <div className="font-semibold text-[#F5F5F5]">Nearbys</div>
+                <div className="text-[#FB923C] font-mono">FAZ-0001</div>
+              </div>
+              {selectedDemo === 'FAZ-0001' && (
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#EA580C] shrink-0" />
+              )}
             </button>
             <button
               type="button"
               onClick={() => handleQuickDemo('Michael Afton', 'FAZ-0005')}
-              className="p-2 rounded bg-[#1F1F1F] hover:bg-[#2A2A2A] hover:border-[#EA580C]/50 border border-[#2E2E2E] text-left transition-colors text-[11px] cursor-pointer"
+              className={`p-2 rounded border text-left transition-all duration-200 text-[11px] cursor-pointer active:scale-[0.98] flex items-center justify-between ${
+                selectedDemo === 'FAZ-0005'
+                  ? 'bg-[#EA580C]/15 border-[#EA580C] shadow-[0_0_12px_rgba(234,88,12,0.2)]'
+                  : 'bg-[#1F1F1F] hover:bg-[#2A2A2A] hover:border-[#EA580C]/50 border-[#2E2E2E]'
+              }`}
             >
-              <div className="font-semibold text-[#F5F5F5]">Michael Afton</div>
-              <div className="text-[#FB923C] font-mono">FAZ-0005</div>
+              <div>
+                <div className="font-semibold text-[#F5F5F5]">Michael Afton</div>
+                <div className="text-[#FB923C] font-mono">FAZ-0005</div>
+              </div>
+              {selectedDemo === 'FAZ-0005' && (
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#EA580C] shrink-0" />
+              )}
             </button>
           </div>
         </div>
@@ -227,7 +254,7 @@ export default function LoginPage({ onLogin }) {
       </div>
 
       {/* Terminal copyright & shift note */}
-      <footer className="mt-6 text-center text-xs text-[#A3A3A3] font-mono">
+      <footer className="mt-6 text-center text-xs text-[#A3A3A3] font-mono animate-login-enter">
         Fazbear Entertainment Security Division &copy; 1987-Present. All rights reserved.
       </footer>
     </div>

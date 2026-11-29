@@ -39,3 +39,93 @@ body {
   background-size: 100% 4px, 6px 100%;
   pointer-events: none;
 }
+
+/* Smooth Terminal Tab & Modal Transitions */
+@keyframes fazbearTabEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.992);
+    filter: brightness(1.35) blur(1px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: brightness(1) blur(0);
+  }
+}
+
+@keyframes fazbearModalPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.95) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes fazbearBackdropFade {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-tab-enter {
+  animation: fazbearTabEnter 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-modal-pop {
+  animation: fazbearModalPop 0.22s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-backdrop-fade {
+  animation: fazbearBackdropFade 0.2s ease-out forwards;
+}
+
+/* Animasi Masuk & Keluar Halaman Login */
+@keyframes fazbearLoginCardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(18px) scale(0.96);
+    filter: brightness(1.4) blur(2px);
+  }
+  60% {
+    opacity: 1;
+    filter: brightness(1.08) blur(0);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+    filter: brightness(1) blur(0);
+  }
+}
+
+@keyframes fazbearLoginExit {
+  0% {
+    opacity: 1;
+    transform: scale(1);
+    filter: brightness(1);
+  }
+  50% {
+    opacity: 0.85;
+    transform: scale(1.02);
+    filter: brightness(1.6) contrast(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.97);
+    filter: brightness(0);
+  }
+}
+
+.animate-login-enter {
+  animation: fazbearLoginCardEnter 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-login-exit {
+  animation: fazbearLoginExit 0.38s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}

@@ -1,5 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { Map, Eye, HelpCircle, Navigation, Layers, Shield, AlertCircle, Video } from 'lucide-react';
+import {
+    Eye,
+    HelpCircle,
+    Navigation,
+    Layers,
+    Shield,
+    AlertCircle,
+    Video,
+    X,
+    FileText,
+    Cpu,
+    Activity,
+} from 'lucide-react';
 
 const SERIES_MAPS = [
     {
@@ -49,11 +61,11 @@ const SERIES_MAPS = [
                     'M385,415 L405,415',
                 ],
                 entities: [
-                    { name: 'Bonnie The Bunny', x: 285, y: 58, color: '#6366F1', path: 'M285,58 L262,180 L262,415 L315,415' },
-                    { name: 'Freddy Fazbear', x: 350, y: 58, color: '#92400E', path: 'M350,58 L437,180 L437,415 L385,415' },
-                    { name: 'Chica The Chick', x: 415, y: 58, color: '#FACC15', path: 'M415,58 L437,230 L437,415 L385,415' },
-                    { name: 'Foxy The Pirate', x: 77, y: 242, color: '#DC2626', path: 'M77,242 L262,242 L262,415 L315,415' },
-                    { name: 'Golden Freddy', x: 350, y: 357, color: '#EAB308', ring: true, path: 'M350,357 L350,390' },
+                    { name: 'Bonnie The Bunny', x: 285, y: 58, color: '#6366F1' },
+                    { name: 'Freddy Fazbear', x: 350, y: 58, color: '#92400E' },
+                    { name: 'Chica The Chick', x: 415, y: 58, color: '#FACC15' },
+                    { name: 'Foxy The Pirate', x: 77, y: 242, color: '#DC2626' },
+                    { name: 'Golden Freddy', x: 350, y: 357, color: '#EAB308', ring: true },
                 ],
             },
         ],
@@ -111,19 +123,19 @@ const SERIES_MAPS = [
                     'M375,350 L375,420 L280,420',
                 ],
                 entities: [
-                    { name: 'Toy Bonnie', x: 505, y: 72, color: '#06B6D4', path: 'M505,72 L355,247 L375,420 L280,420' },
-                    { name: 'Toy Freddy', x: 547, y: 72, color: '#92400E', path: 'M547,72 L310,145 L237,290 L237,395' },
-                    { name: 'Toy Chica', x: 590, y: 72, color: '#FACC15', path: 'M590,72 L237,145 L120,322 L105,420 L195,420' },
-                    { name: 'Balloon Boy', x: 475, y: 245, color: '#3B82F6', path: 'M475,245 L237,245 L105,322 L105,420 L195,420' },
-                    { name: 'Marionette', x: 635, y: 195, color: '#F5F5F5', ring: true, path: 'M635,195 L310,145 L237,395' },
-                    { name: 'Mangle', x: 587, y: 342, color: '#F472B6', path: 'M587,342 L445,200 L375,322 L375,420 L280,420' },
-                    { name: 'Withered Bonnie', x: 75, y: 65, color: '#6366F1', path: 'M75,65 L237,145 L105,322 L105,420 L195,420' },
-                    { name: 'Withered Freddy', x: 135, y: 65, color: '#78350F', path: 'M135,65 L237,145 L237,395' },
-                    { name: 'Withered Chica', x: 75, y: 135, color: '#CA8A04', path: 'M75,135 L237,145 L375,322 L375,420 L280,420' },
-                    { name: 'Withered Foxy', x: 135, y: 135, color: '#DC2626', ring: true, path: 'M135,135 L237,145 L237,395' },
-                    { name: 'Shadow Freddy', x: 105, y: 100, color: '#A855F7', ring: true, path: 'M105,100 L237,145 L237,395' },
-                    { name: 'Withered Golden Freddy', x: 215, y: 410, color: '#EAB308', ring: true, path: 'M215,410 L237,420' },
-                    { name: 'Shadow Bonnie', x: 260, y: 410, color: '#C084FC', ring: true, path: 'M260,410 L237,420' },
+                    { name: 'Toy Bonnie', x: 505, y: 72, color: '#06B6D4' },
+                    { name: 'Toy Freddy', x: 547, y: 72, color: '#92400E' },
+                    { name: 'Toy Chica', x: 590, y: 72, color: '#FACC15' },
+                    { name: 'Balloon Boy', x: 475, y: 245, color: '#3B82F6' },
+                    { name: 'Marionette', x: 635, y: 195, color: '#F5F5F5', ring: true },
+                    { name: 'Mangle', x: 587, y: 342, color: '#F472B6' },
+                    { name: 'Withered Bonnie', x: 75, y: 65, color: '#6366F1' },
+                    { name: 'Withered Freddy', x: 135, y: 65, color: '#78350F' },
+                    { name: 'Withered Chica', x: 75, y: 135, color: '#CA8A04' },
+                    { name: 'Withered Foxy', x: 135, y: 135, color: '#DC2626', ring: true },
+                    { name: 'Shadow Freddy', x: 105, y: 100, color: '#A855F7', ring: true },
+                    { name: 'Withered Golden Freddy', x: 215, y: 410, color: '#EAB308', ring: true },
+                    { name: 'Shadow Bonnie', x: 260, y: 410, color: '#C084FC', ring: true },
                 ],
             },
         ],
@@ -179,12 +191,12 @@ const SERIES_MAPS = [
                     'M273,375 L295,375',
                 ],
                 entities: [
-                    { name: 'Springtrap', x: 420, y: 131, color: '#65A30D', path: 'M420,131 L340,189 L340,305 L254,305 L254,375 L295,375' },
-                    { name: 'Phantom Freddy', x: 254, y: 340, color: '#A3E635', path: 'M254,340 L254,375 L295,375' },
-                    { name: 'Phantom Chica', x: 340, y: 246, color: '#FACC15', path: 'M340,246 L254,246 L254,375 L295,375' },
-                    { name: 'Phantom Foxy', x: 315, y: 365, color: '#EF4444', path: 'M315,365 L350,375' },
-                    { name: 'Phantom Mangle', x: 441, y: 255, color: '#F472B6', path: 'M441,255 L340,305 L295,375' },
-                    { name: 'Phantom Balloon Boy', x: 246, y: 205, color: '#38BDF8', path: 'M246,205 L254,375 L295,375' },
+                    { name: 'Springtrap', x: 420, y: 131, color: '#65A30D' },
+                    { name: 'Phantom Freddy', x: 254, y: 340, color: '#A3E635' },
+                    { name: 'Phantom Chica', x: 340, y: 246, color: '#FACC15' },
+                    { name: 'Phantom Foxy', x: 315, y: 365, color: '#EF4444' },
+                    { name: 'Phantom Mangle', x: 441, y: 255, color: '#F472B6' },
+                    { name: 'Phantom Balloon Boy', x: 246, y: 205, color: '#38BDF8' },
                 ],
             },
         ],
@@ -221,16 +233,16 @@ const SERIES_MAPS = [
                 ],
                 connectors: ['M97,375 L97,415 L245,415 L245,350'],
                 entities: [
-                    { name: 'Nightmare Balloon Boy', x: 83, y: 145, color: '#EF4444', ring: true, path: 'M83,145 L97,340' },
-                    { name: 'Plushtrap', x: 112, y: 145, color: '#22C55E', path: 'M112,145 L97,340' },
-                    { name: 'Nightmare Bonnie', x: 255, y: 67, color: '#3B82F6', path: 'M255,67 L245,250 L275,315' },
-                    { name: 'Nightmare', x: 325, y: 67, color: '#DC2626', ring: true, path: 'M325,67 L367,165 L367,290' },
-                    { name: 'Nightmare Fredbear', x: 395, y: 67, color: '#F97316', path: 'M395,67 L490,250 L460,315' },
-                    { name: 'Nightmarionette', x: 465, y: 67, color: '#F8FAFC', ring: true, path: 'M465,67 L367,165 L367,290' },
-                    { name: 'Nightmare Chica', x: 550, y: 67, color: '#EAB308', path: 'M550,67 L490,250 L460,315' },
-                    { name: 'Nightmare Foxy', x: 353, y: 132, color: '#B91C1C', path: 'M353,132 L367,290' },
-                    { name: 'Nightmare Mangle', x: 382, y: 132, color: '#F472B6', path: 'M382,132 L367,290' },
-                    { name: 'Nightmare Freddy', x: 367, y: 382, color: '#92400E', path: 'M367,382 L367,350' },
+                    { name: 'Nightmare Balloon Boy', x: 83, y: 145, color: '#EF4444', ring: true },
+                    { name: 'Plushtrap', x: 112, y: 145, color: '#22C55E' },
+                    { name: 'Nightmare Bonnie', x: 255, y: 67, color: '#3B82F6' },
+                    { name: 'Nightmare', x: 325, y: 67, color: '#DC2626', ring: true },
+                    { name: 'Nightmare Fredbear', x: 395, y: 67, color: '#F97316' },
+                    { name: 'Nightmarionette', x: 465, y: 67, color: '#F8FAFC', ring: true },
+                    { name: 'Nightmare Chica', x: 550, y: 67, color: '#EAB308' },
+                    { name: 'Nightmare Foxy', x: 353, y: 132, color: '#B91C1C' },
+                    { name: 'Nightmare Mangle', x: 382, y: 132, color: '#F472B6' },
+                    { name: 'Nightmare Freddy', x: 367, y: 382, color: '#92400E' },
                 ],
             },
         ],
@@ -276,13 +288,13 @@ const SERIES_MAPS = [
                     'M350,310 L350,375',
                 ],
                 entities: [
-                    { name: 'Circus Baby', x: 350, y: 55, color: '#EF4444', path: 'M350,55 L350,215' },
-                    { name: 'Ballora', x: 195, y: 262, color: '#3B82F6', path: 'M195,262 L310,262' },
-                    { name: 'Ennard', x: 245, y: 262, color: '#E2E8F0', path: 'M245,262 L310,262 L487,172' },
-                    { name: 'Funtime Foxy', x: 482, y: 262, color: '#EC4899', path: 'M482,262 L390,262' },
-                    { name: 'Yenndo', x: 440, y: 245, color: '#94A3B8', path: 'M440,245 L390,262' },
-                    { name: 'Funtime Freddy (+ Bon Bon)', x: 610, y: 255, color: '#A855F7', path: 'M610,255 L482,262 L390,262' },
-                    { name: 'Bonnett', x: 640, y: 275, color: '#F43F5E', path: 'M640,275 L390,262' },
+                    { name: 'Circus Baby', x: 350, y: 55, color: '#EF4444' },
+                    { name: 'Ballora', x: 195, y: 262, color: '#3B82F6' },
+                    { name: 'Ennard', x: 245, y: 262, color: '#E2E8F0' },
+                    { name: 'Funtime Foxy', x: 482, y: 262, color: '#EC4899' },
+                    { name: 'Yenndo', x: 440, y: 245, color: '#94A3B8' },
+                    { name: 'Funtime Freddy (+ Bon Bon)', x: 610, y: 255, color: '#A855F7' },
+                    { name: 'Bonnett', x: 640, y: 275, color: '#F43F5E' },
                 ],
             },
         ],
@@ -366,10 +378,10 @@ const SERIES_MAPS = [
                     'M115,362 L205,362', 'M265,362 L310,362', 'M390,362 L435,362', 'M495,362 L585,362',
                 ],
                 entities: [
-                    { name: 'Molten Freddy', x: 85, y: 62, color: '#E2E8F0', path: 'M85,62 L85,362 L310,362' },
-                    { name: 'Scraptrap', x: 235, y: 62, color: '#4D7C0F', path: 'M235,62 L235,362 L310,362' },
-                    { name: 'Scrap Baby', x: 465, y: 62, color: '#C2410C', path: 'M465,62 L465,362 L390,362' },
-                    { name: 'Lefty', x: 615, y: 62, color: '#F8FAFC', ring: true, path: 'M615,62 L615,362 L390,362' },
+                    { name: 'Molten Freddy', x: 85, y: 62, color: '#E2E8F0' },
+                    { name: 'Scraptrap', x: 235, y: 62, color: '#4D7C0F' },
+                    { name: 'Scrap Baby', x: 465, y: 62, color: '#C2410C' },
+                    { name: 'Lefty', x: 615, y: 62, color: '#F8FAFC', ring: true },
                     { name: 'Helpy', x: 350, y: 348, color: '#C084FC', passive: true },
                 ],
             },
@@ -397,8 +409,8 @@ const SERIES_MAPS = [
                 ],
                 connectors: ['M300,130 L400,130', 'M190,190 L190,245', 'M510,190 L510,245', 'M260,305 L310,305'],
                 entities: [
-                    { name: 'Dreadbear', x: 190, y: 130, color: '#65A30D', path: 'M190,130 L190,305 L310,305' },
-                    { name: 'Glitchtrap', x: 510, y: 130, color: '#A855F7', path: 'M510,130 L510,245' },
+                    { name: 'Dreadbear', x: 190, y: 130, color: '#65A30D' },
+                    { name: 'Glitchtrap', x: 510, y: 130, color: '#A855F7' },
                 ],
             },
         ],
@@ -436,10 +448,10 @@ const SERIES_MAPS = [
                 ],
                 entities: [
                     { name: 'Glamrock Freddy', x: 240, y: 82, color: '#F97316', passive: true },
-                    { name: 'Glamrock Chica', x: 350, y: 82, color: '#F472B6', path: 'M350,82 L350,230 L477,335' },
-                    { name: 'Roxanne Wolf', x: 562, y: 210, color: '#A855F7', path: 'M562,210 L477,335' },
-                    { name: 'Montgomery Gator', x: 562, y: 255, color: '#22C55E', path: 'M562,255 L477,335' },
-                    { name: 'Sun & Moon', x: 137, y: 227, color: '#FACC15', path: 'M137,227 L350,230 L477,335' },
+                    { name: 'Glamrock Chica', x: 350, y: 82, color: '#F472B6' },
+                    { name: 'Roxanne Wolf', x: 562, y: 210, color: '#A855F7' },
+                    { name: 'Montgomery Gator', x: 562, y: 255, color: '#22C55E' },
+                    { name: 'Sun & Moon', x: 137, y: 227, color: '#FACC15' },
                     { name: 'Glamrock Bonnie', x: 222, y: 375, color: '#38BDF8', passive: true },
                 ],
             },
@@ -459,7 +471,7 @@ const SERIES_MAPS = [
                 ],
                 connectors: ['M175,130 L175,175', 'M525,130 L525,175', 'M175,295 L255,375', 'M525,295 L445,375'],
                 entities: [
-                    { name: 'Vanny', x: 525, y: 235, color: '#F8FAFC', path: 'M525,235 L445,375' },
+                    { name: 'Vanny', x: 525, y: 235, color: '#F8FAFC' },
                 ],
             },
             {
@@ -477,8 +489,8 @@ const SERIES_MAPS = [
                 ],
                 connectors: ['M227,190 L227,235', 'M472,190 L472,235', 'M315,302 L385,302'],
                 entities: [
-                    { name: 'The Blob', x: 472, y: 122, color: '#DC2626', path: 'M472,122 L472,235' },
-                    { name: 'Burntrap', x: 227, y: 302, color: '#84CC16', path: 'M227,302 L385,302' },
+                    { name: 'The Blob', x: 472, y: 122, color: '#DC2626' },
+                    { name: 'Burntrap', x: 227, y: 302, color: '#84CC16' },
                 ],
             },
         ],
@@ -488,8 +500,8 @@ const SERIES_MAPS = [
 export default function MapSection({ animatronics }) {
     const [selectedMapId, setSelectedMapId] = useState(SERIES_MAPS[0].id);
     const [selectedFloorIndex, setSelectedFloorIndex] = useState(0);
-    const [showAllPaths, setShowAllPaths] = useState(false);
     const [showCameras, setShowCameras] = useState(true);
+    const [selectedEntityProfile, setSelectedEntityProfile] = useState(null);
 
     const currentMap = SERIES_MAPS.find((m) => m.id === selectedMapId) || SERIES_MAPS[0];
     const currentFloor = currentMap.floors[selectedFloorIndex] || currentMap.floors[0];
@@ -498,9 +510,9 @@ export default function MapSection({ animatronics }) {
         setSelectedFloorIndex(0);
     }, [selectedMapId]);
 
-    const isEntityUnlocked = (entityName) => {
+    const findMatchingAnimatronic = (entityName) => {
         const cleanTarget = entityName.toLowerCase().replace(/\(\+\s*bon\s*bon\)/g, '').trim();
-        return animatronics.some((a) => {
+        return animatronics.find((a) => {
             const recorded = a.name.toLowerCase().trim();
             return (
                 recorded === entityName.toLowerCase() ||
@@ -510,12 +522,35 @@ export default function MapSection({ animatronics }) {
         });
     };
 
+    const isEntityUnlocked = (entityName) => Boolean(findMatchingAnimatronic(entityName));
+
+    const handleSelectEntity = (mapEntity) => {
+        const matched = findMatchingAnimatronic(mapEntity.name);
+        if (!matched) return;
+        setSelectedEntityProfile({
+            ...matched,
+            mapColor: mapEntity.color,
+            mapPassive: Boolean(mapEntity.passive),
+        });
+    };
+
     const allSeriesEntities = currentMap.floors.flatMap((f) => f.entities);
     const unlockedCount = allSeriesEntities.filter((ent) => isEntityUnlocked(ent.name)).length;
     const totalSeriesCameras = currentMap.floors.reduce(
         (acc, f) => acc + (f.cameras ? f.cameras.length : 0),
         0,
     );
+
+    const getStatusBadgeStyle = (status) => {
+        const normalized = (status || '').toLowerCase();
+        if (normalized === 'possessed') {
+            return 'bg-red-950/80 text-red-400 border-red-500/50';
+        }
+        if (normalized === 'pasif') {
+            return 'bg-cyan-950/80 text-cyan-300 border-cyan-500/50';
+        }
+        return 'bg-emerald-950/80 text-emerald-400 border-emerald-500/50';
+    };
 
     return (
         <div className="space-y-6">
@@ -527,10 +562,10 @@ export default function MapSection({ animatronics }) {
                             <span>TACTICAL SURVEILLANCE // MULTI-FLOOR & CCTV NODES</span>
                         </div>
                         <h1 className="text-2xl sm:text-3xl font-bold uppercase tracking-wide text-[#F5F5F5] font-['Chakra_Petch',sans-serif]">
-                            Facility Map & Movement Paths
+                            Facility Map & Entity Radar
                         </h1>
                         <p className="text-xs sm:text-sm text-[#A3A3A3] mt-1">
-                            Menampilkan denah lantai, posisi node kamera CCTV tiap seri, serta jalur pergerakan entitas yang terbuka dari Archives.
+                            Menampilkan denah lantai, posisi node kamera CCTV tiap seri, dan profil entitas yang sudah terbuka dari Archives.
                         </p>
                     </div>
 
@@ -567,15 +602,17 @@ export default function MapSection({ animatronics }) {
                             key={mapItem.id}
                             type="button"
                             onClick={() => setSelectedMapId(mapItem.id)}
-                            className={`px-3.5 py-2 rounded-lg text-xs font-mono uppercase transition-all cursor-pointer border flex items-center gap-2 ${isSelected
+                            className={`px-3.5 py-2 rounded-lg text-xs font-mono uppercase transition-all cursor-pointer border flex items-center gap-2 ${
+                                isSelected
                                     ? 'bg-[#EA580C] text-white border-[#EA580C] font-bold shadow-[0_0_15px_rgba(234,88,12,0.35)]'
                                     : 'bg-[#141414] text-[#A3A3A3] border-[#2E2E2E] hover:border-[#EA580C]/60 hover:text-[#F5F5F5]'
-                                }`}
+                            }`}
                         >
                             <span>{mapItem.id}</span>
                             <span
-                                className={`px-1.5 py-0.5 rounded text-[10px] ${isSelected ? 'bg-black/30 text-white' : 'bg-[#1F1F1F] text-[#A3A3A3]'
-                                    }`}
+                                className={`px-1.5 py-0.5 rounded text-[10px] ${
+                                    isSelected ? 'bg-black/30 text-white' : 'bg-[#1F1F1F] text-[#A3A3A3]'
+                                }`}
                             >
                                 {unlockedInSeries}/{totalInSeries}
                             </span>
@@ -585,7 +622,7 @@ export default function MapSection({ animatronics }) {
             </div>
 
             {/* Main Map Area + Entity Legend */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
                 <section className="lg:col-span-2 bg-[#141414] border border-[#2E2E2E] rounded-xl p-5 shadow-xl flex flex-col justify-between">
                     <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-3 border-b border-[#2E2E2E]">
                         <div>
@@ -603,10 +640,11 @@ export default function MapSection({ animatronics }) {
                                             key={fl.id}
                                             type="button"
                                             onClick={() => setSelectedFloorIndex(idx)}
-                                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono cursor-pointer transition-colors ${selectedFloorIndex === idx
+                                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[11px] font-mono cursor-pointer transition-colors ${
+                                                selectedFloorIndex === idx
                                                     ? 'bg-[#EA580C] text-white font-bold'
                                                     : 'text-[#A3A3A3] hover:text-[#F5F5F5]'
-                                                }`}
+                                            }`}
                                         >
                                             <Layers className="w-3 h-3" />
                                             <span>{fl.label}</span>
@@ -618,25 +656,14 @@ export default function MapSection({ animatronics }) {
                             <button
                                 type="button"
                                 onClick={() => setShowCameras((prev) => !prev)}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono cursor-pointer transition-colors ${showCameras
+                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono cursor-pointer transition-colors ${
+                                    showCameras
                                         ? 'bg-cyan-950/60 border-cyan-500/70 text-cyan-300'
                                         : 'bg-[#1F1F1F] border-[#2E2E2E] text-[#A3A3A3] hover:text-[#F5F5F5]'
-                                    }`}
+                                }`}
                             >
                                 <Video className="w-3.5 h-3.5" />
                                 <span>CCTV ({currentFloor.cameras?.length || 0})</span>
-                            </button>
-
-                            <button
-                                type="button"
-                                onClick={() => setShowAllPaths((prev) => !prev)}
-                                className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-mono cursor-pointer transition-colors ${showAllPaths
-                                        ? 'bg-[#EA580C]/20 border-[#EA580C] text-[#FB923C]'
-                                        : 'bg-[#1F1F1F] border-[#2E2E2E] text-[#A3A3A3] hover:text-[#F5F5F5]'
-                                    }`}
-                            >
-                                <Eye className="w-3.5 h-3.5" />
-                                <span>{showAllPaths ? 'Sembunyikan Jalur' : 'Intip Jalur'}</span>
                             </button>
                         </div>
                     </div>
@@ -725,28 +752,6 @@ export default function MapSection({ animatronics }) {
                                 </g>
                             ))}
 
-                            {/* Jalur Pergerakan Animatronic */}
-                            {currentFloor.entities.map((ent) => {
-                                if (!ent.path) return null;
-                                const unlocked = isEntityUnlocked(ent.name);
-                                if (!unlocked && !showAllPaths) return null;
-
-                                return (
-                                    <path
-                                        key={`path-${ent.name}`}
-                                        d={ent.path}
-                                        fill="none"
-                                        stroke={unlocked ? ent.color : '#333333'}
-                                        strokeWidth={unlocked ? '3' : '1.5'}
-                                        strokeDasharray={unlocked ? 'none' : '5,5'}
-                                        strokeLinecap="round"
-                                        strokeLinejoin="round"
-                                        filter={unlocked ? 'url(#neonGlow)' : undefined}
-                                        opacity={unlocked ? 0.9 : 0.45}
-                                    />
-                                );
-                            })}
-
                             {/* Node Posisi Kamera CCTV */}
                             {showCameras &&
                                 currentFloor.cameras &&
@@ -776,12 +781,16 @@ export default function MapSection({ animatronics }) {
                                     </g>
                                 ))}
 
-                            {/* Titik Posisi Animatronic */}
+                            {/* Titik Posisi Animatronic (Klik untuk membuka profil jika terbuka) */}
                             {currentFloor.entities.map((ent) => {
                                 const unlocked = isEntityUnlocked(ent.name);
 
                                 return (
-                                    <g key={`node-${ent.name}`}>
+                                    <g
+                                        key={`node-${ent.name}`}
+                                        onClick={() => unlocked && handleSelectEntity(ent)}
+                                        className={unlocked ? 'cursor-pointer' : ''}
+                                    >
                                         {unlocked ? (
                                             <>
                                                 <circle
@@ -847,10 +856,10 @@ export default function MapSection({ animatronics }) {
                     </div>
                 </section>
 
-                {/* Right Panel: Entity Radar & Camera List */}
-                <section className="bg-[#141414] border border-[#2E2E2E] rounded-xl p-5 shadow-xl flex flex-col justify-between space-y-5">
-                    <div>
-                        <div className="flex items-center justify-between text-xs font-mono text-[#EA580C] uppercase font-bold mb-3 pb-2 border-b border-[#2E2E2E]">
+                {/* Right Panel: Entity Radar (Dipanjangkan) & Camera List */}
+                <section className="bg-[#141414] border border-[#2E2E2E] rounded-xl p-5 shadow-xl flex flex-col justify-between gap-4">
+                    <div className="flex-1 flex flex-col min-h-0">
+                        <div className="flex items-center justify-between text-xs font-mono text-[#EA580C] uppercase font-bold mb-3 pb-2 border-b border-[#2E2E2E] shrink-0">
                             <span className="flex items-center gap-2">
                                 <Navigation className="w-4 h-4" />
                                 <span>ENTITY RADAR ({currentFloor.label})</span>
@@ -858,17 +867,21 @@ export default function MapSection({ animatronics }) {
                             <span className="text-[#A3A3A3]">{currentFloor.entities.length} ENTITAS</span>
                         </div>
 
-                        <div className="space-y-2 max-h-[260px] overflow-y-auto pr-1">
+                        <div className="space-y-2 flex-1 max-h-[460px] overflow-y-auto pr-1">
                             {currentFloor.entities.map((ent) => {
                                 const unlocked = isEntityUnlocked(ent.name);
 
                                 return (
-                                    <div
+                                    <button
                                         key={ent.name}
-                                        className={`p-2.5 rounded-lg border flex items-center justify-between gap-2 transition-colors ${unlocked
-                                                ? 'bg-[#1A1A1A] border-[#EA580C]/60'
-                                                : 'bg-[#0D0D0D] border-[#2E2E2E] opacity-75'
-                                            }`}
+                                        type="button"
+                                        disabled={!unlocked}
+                                        onClick={() => unlocked && handleSelectEntity(ent)}
+                                        className={`w-full text-left p-2.5 rounded-lg border flex items-center justify-between gap-2 transition-all ${
+                                            unlocked
+                                                ? 'bg-[#1A1A1A] border-[#EA580C]/60 hover:border-[#EA580C] hover:bg-[#222222] cursor-pointer active:scale-[0.99]'
+                                                : 'bg-[#0D0D0D] border-[#2E2E2E] opacity-75 cursor-not-allowed'
+                                        }`}
                                     >
                                         <div className="flex items-center gap-2.5 min-w-0">
                                             {unlocked ? (
@@ -886,8 +899,9 @@ export default function MapSection({ animatronics }) {
 
                                             <div className="min-w-0">
                                                 <div
-                                                    className={`text-xs font-bold font-['Chakra_Petch',sans-serif] uppercase truncate ${unlocked ? 'text-[#F5F5F5]' : 'text-[#737373] font-mono'
-                                                        }`}
+                                                    className={`text-xs font-bold font-['Chakra_Petch',sans-serif] uppercase truncate ${
+                                                        unlocked ? 'text-[#F5F5F5]' : 'text-[#737373] font-mono'
+                                                    }`}
                                                 >
                                                     {unlocked ? ent.name : '????'}
                                                 </div>
@@ -895,11 +909,11 @@ export default function MapSection({ animatronics }) {
                                                     {unlocked ? (
                                                         ent.passive ? (
                                                             <span className="text-emerald-400 inline-flex items-center gap-1">
-                                                                <Shield className="w-2.5 h-2.5" /> PASIF / HELPER
+                                                                <Shield className="w-2.5 h-2.5" /> PASIF / KLIK PROFIL
                                                             </span>
                                                         ) : (
                                                             <span className="text-orange-400 inline-flex items-center gap-1">
-                                                                <AlertCircle className="w-2.5 h-2.5" /> JALUR TERLACAK
+                                                                <Eye className="w-2.5 h-2.5" /> AKTIF / KLIK PROFIL
                                                             </span>
                                                         )
                                                     ) : (
@@ -910,14 +924,15 @@ export default function MapSection({ animatronics }) {
                                         </div>
 
                                         <span
-                                            className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase shrink-0 ${unlocked
+                                            className={`px-2 py-0.5 rounded text-[10px] font-mono uppercase shrink-0 ${
+                                                unlocked
                                                     ? 'bg-emerald-950/80 text-emerald-400 border border-emerald-500/40'
                                                     : 'bg-[#1F1F1F] text-[#737373] border border-[#2E2E2E]'
-                                                }`}
+                                            }`}
                                         >
                                             {unlocked ? 'TRACKED' : 'LOCKED'}
                                         </span>
-                                    </div>
+                                    </button>
                                 );
                             })}
                         </div>
@@ -925,7 +940,7 @@ export default function MapSection({ animatronics }) {
 
                     {/* Daftar Kamera Lantai Aktif */}
                     {currentFloor.cameras && (
-                        <div className="pt-3 border-t border-[#2E2E2E]">
+                        <div className="pt-3 border-t border-[#2E2E2E] shrink-0">
                             <div className="flex items-center justify-between text-xs font-mono text-cyan-400 uppercase font-bold mb-2">
                                 <span className="flex items-center gap-1.5">
                                     <Video className="w-3.5 h-3.5" />
@@ -933,7 +948,7 @@ export default function MapSection({ animatronics }) {
                                 </span>
                                 <span>{currentFloor.cameras.length} UNIT</span>
                             </div>
-                            <div className="grid grid-cols-2 gap-1.5 max-h-[140px] overflow-y-auto pr-1">
+                            <div className="grid grid-cols-2 gap-1.5 max-h-[150px] overflow-y-auto pr-1">
                                 {currentFloor.cameras.map((cam) => (
                                     <div
                                         key={cam.code}
@@ -948,6 +963,116 @@ export default function MapSection({ animatronics }) {
                     )}
                 </section>
             </div>
+
+            {/* Pop-Up Modal Profil Animatronic */}
+            {selectedEntityProfile && (
+                <div
+                    className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs animate-backdrop-fade"
+                    onClick={() => setSelectedEntityProfile(null)}
+                >
+                    <div
+                        className="w-full max-w-lg bg-[#141414] border border-[#EA580C] rounded-xl shadow-[0_0_35px_rgba(234,88,12,0.3)] overflow-hidden animate-modal-pop"
+                        onClick={(e) => e.stopPropagation()}
+                    >
+                        {/* Modal Header */}
+                        <div className="px-5 py-3.5 bg-[#1A1A1A] border-b border-[#2E2E2E] flex items-center justify-between">
+                            <div className="flex items-center gap-2 text-xs font-mono text-[#EA580C] font-bold uppercase tracking-wider">
+                                <AlertCircle className="w-4 h-4" />
+                                <span>ANIMATRONIC DOSSIER // PROFILE</span>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setSelectedEntityProfile(null)}
+                                className="p-1 rounded-lg bg-[#262626] hover:bg-[#EA580C] text-[#A3A3A3] hover:text-white transition-colors cursor-pointer"
+                            >
+                                <X className="w-4 h-4" />
+                            </button>
+                        </div>
+
+                        {/* Modal Body */}
+                        <div className="p-5 space-y-4">
+                            <div className="flex flex-col sm:flex-row gap-4 items-center sm:items-start">
+                                {/* Foto Animatronic */}
+                                <div className="w-28 h-28 rounded-xl bg-[#0A0A0A] border border-[#2E2E2E] overflow-hidden shrink-0 flex items-center justify-center relative">
+                                    {selectedEntityProfile.imageUrl || selectedEntityProfile.image ? (
+                                        <img
+                                            src={selectedEntityProfile.imageUrl || selectedEntityProfile.image}
+                                            alt={selectedEntityProfile.name}
+                                            className="w-full h-full object-cover"
+                                        />
+                                    ) : (
+                                        <div className="flex flex-col items-center justify-center text-center p-2">
+                                            <span
+                                                className="w-8 h-8 rounded-full mb-1.5 border-2"
+                                                style={{
+                                                    backgroundColor: selectedEntityProfile.mapColor || '#EA580C',
+                                                    borderColor: '#F5F5F5',
+                                                    boxShadow: `0 0 12px ${selectedEntityProfile.mapColor || '#EA580C'}`,
+                                                }}
+                                            />
+                                            <span className="text-[9px] font-mono text-[#737373] uppercase">
+                                                NO PHOTO LOGGED
+                                            </span>
+                                        </div>
+                                    )}
+                                </div>
+
+                                {/* Identitas Utama: Nama, Form, Status */}
+                                <div className="flex-1 min-w-0 text-center sm:text-left space-y-2.5">
+                                    <div>
+                                        <div className="text-[10px] font-mono text-[#A3A3A3] uppercase">
+                                            ENTITY DESIGNATION
+                                        </div>
+                                        <h3 className="text-xl font-bold uppercase text-[#F5F5F5] font-['Chakra_Petch',sans-serif] leading-tight">
+                                            {selectedEntityProfile.name}
+                                        </h3>
+                                    </div>
+
+                                    <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#1F1F1F] border border-[#2E2E2E] text-xs font-mono text-[#FB923C]">
+                                            <Cpu className="w-3.5 h-3.5 text-[#EA580C]" />
+                                            <span>FORM: {selectedEntityProfile.form || 'Unknown'}</span>
+                                        </span>
+
+                                        <span
+                                            className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-mono font-bold uppercase ${getStatusBadgeStyle(
+                                                selectedEntityProfile.status,
+                                            )}`}
+                                        >
+                                            <Activity className="w-3.5 h-3.5" />
+                                            <span>STATUS: {selectedEntityProfile.status || 'Normal'}</span>
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Deskripsi / Catatan */}
+                            <div className="p-3.5 rounded-lg bg-[#0A0A0A] border border-[#2E2E2E]">
+                                <div className="flex items-center gap-1.5 text-[11px] font-mono text-[#EA580C] uppercase font-bold mb-1.5">
+                                    <FileText className="w-3.5 h-3.5" />
+                                    <span>Deskripsi & Catatan Observasi</span>
+                                </div>
+                                <p className="text-xs sm:text-sm text-[#D4D4D4] leading-relaxed">
+                                    {selectedEntityProfile.description ||
+                                        selectedEntityProfile.notes ||
+                                        'Entitas terdeteksi pada sektor ini. Belum ada catatan tambahan yang ditulis di arsip.'}
+                                </p>
+                            </div>
+                        </div>
+
+                        {/* Modal Footer */}
+                        <div className="px-5 py-3 bg-[#101010] border-t border-[#2E2E2E] flex justify-end">
+                            <button
+                                type="button"
+                                onClick={() => setSelectedEntityProfile(null)}
+                                className="px-4 py-1.5 rounded-lg bg-[#EA580C] hover:bg-[#C2410C] text-white text-xs font-mono font-bold uppercase tracking-wider cursor-pointer transition-colors"
+                            >
+                                Tutup Profil
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
