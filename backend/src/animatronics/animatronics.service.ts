@@ -3,31 +3,34 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { PrismaService } from '../prisma/prisma.service';
 import { CreateAnimatronicDto } from './dto/create-animatronic.dto';
 import { UpdateAnimatronicDto } from './dto/update-animatronic.dto';
-import { Animatronic } from './entities/animatronic.entity';
 
 @Injectable()
 export class AnimatronicsService {
-  // Dimulai kosong tanpa data dummy
-  private animatronics: Animatronic[] = [];
-  // Penyimpanan sementara untuk entitas yang dihapus (Recycle Bin)
-  private trash: Animatronic[] = [];
+  constructor(private readonly prisma: PrismaService) { }
 
-  // Menghitung ID berikutnya: otomatis reset ke 1 jika arsip & sampah kosong
-  private getNextId(): number {
-    const allItems = [...this.animatronics, ...this.trash];
-    if (allItems.length === 0) {
-      return 1;
-    }
-    const maxId = Math.max(...allItems.map((item) => item.id));
-    return maxId + 1;
+  // Helper untuk menjaga kompatibilitas field loggedAt di frontend
+  private formatRecord(record: any) {
+    return {
+      ...record,
+      loggedAt: record.createdAt.toISOString(),
+    };
   }
 
-  create(createDto: CreateAnimatronicDto): Animatronic {
-    const isDuplicate = this.animatronics.some(
-      (item) => item.name.toLowerCase() === createDto.name.trim().toLowerCase(),
-    );
+  async create(createDto: CreateAnimatronicDto) {
+    const cleanName = createDto.name.trim();
+
+    const isDuplicate = await this.prisma.animatronic.findFirst({
+      where: {
+        isDeleted: false,
+        name: {
+          equals: cleanName,
+          mode: 'insensitive',
+        },
+      },
+    });
 
     if (isDuplicate) {
       throw new ConflictException(
@@ -35,40 +38,61 @@ export class AnimatronicsService {
       );
     }
 
-    const newAnimatronic: Animatronic = {
-      id: this.getNextId(),
-      ...createDto,
-      name: createDto.name.trim(),
-      loggedAt: new Date().toISOString(),
-    };
+    const created = await this.prisma.animatronic.create({
+      data: {
+        name: cleanName,
+        form: createDto.form,
+        seriesGame: createDto.seriesGame || null,
+        threatLevel: createDto.threatLevel ?? 1,
+        status: createDto.status || 'Normal',
+        isPossessed: createDto.isPossessed ?? false,
+        behaviorNote: createDto.behaviorNote || null,
+        imageUrl: createDto.imageUrl || null,
+      },
+    });
 
-    this.animatronics.push(newAnimatronic);
-    return newAnimatronic;
+    return this.formatRecord(created);
   }
 
-  findAll(): Animatronic[] {
-    return this.animatronics;
+  async findAll() {
+    const records = await this.prisma.animatronic.findMany({
+      where: { isDeleted: false },
+      orderBy: { id: 'asc' },
+    });
+
+    return records.map((item) => this.formatRecord(item));
   }
 
-  findOne(id: number): Animatronic {
-    const animatronic = this.animatronics.find((item) => item.id === id);
+  async findOne(id: number) {
+    const animatronic = await this.prisma.animatronic.findFirst({
+      where: { id, isDeleted: false },
+    });
+
     if (!animatronic) {
       throw new NotFoundException(
         `Animatronic dengan ID #${id} tidak ditemukan di sistem.`,
       );
     }
-    return animatronic;
+
+    return this.formatRecord(animatronic);
   }
 
-  update(id: number, updateDto: UpdateAnimatronicDto): Animatronic {
-    const animatronic = this.findOne(id);
+  async update(id: number, updateDto: UpdateAnimatronicDto) {
+    await this.findOne(id);
 
     if (updateDto.name) {
-      const isDuplicate = this.animatronics.some(
-        (item) =>
-          item.id !== id &&
-          item.name.toLowerCase() === updateDto.name!.trim().toLowerCase(),
-      );
+      const cleanName = updateDto.name.trim();
+      const isDuplicate = await this.prisma.animatronic.findFirst({
+        where: {
+          id: { not: id },
+          isDeleted: false,
+          name: {
+            equals: cleanName,
+            mode: 'insensitive',
+          },
+        },
+      });
+
       if (isDuplicate) {
         throw new ConflictException(
           `Nama "${updateDto.name}" sudah digunakan oleh entitas lain!`,
@@ -76,87 +100,151 @@ export class AnimatronicsService {
       }
     }
 
-    Object.assign(animatronic, {
-      ...updateDto,
-      ...(updateDto.name ? { name: updateDto.name.trim() } : {}),
+    const updated = await this.prisma.animatronic.update({
+      where: { id },
+      data: {
+        ...(updateDto.name !== undefined && { name: updateDto.name.trim() }),
+        ...(updateDto.form !== undefined && { form: updateDto.form }),
+        ...(updateDto.seriesGame !== undefined && {
+          seriesGame: updateDto.seriesGame,
+        }),
+        ...(updateDto.threatLevel !== undefined && {
+          threatLevel: updateDto.threatLevel,
+        }),
+        ...(updateDto.status !== undefined && { status: updateDto.status }),
+        ...(updateDto.isPossessed !== undefined && {
+          isPossessed: updateDto.isPossessed,
+        }),
+        ...(updateDto.behaviorNote !== undefined && {
+          behaviorNote: updateDto.behaviorNote,
+        }),
+        ...(updateDto.imageUrl !== undefined && {
+          imageUrl: updateDto.imageUrl,
+        }),
+      },
     });
 
-    return animatronic;
+    return this.formatRecord(updated);
   }
 
-  // Soft Delete: Pindahkan ke Trash (Sampah)
-  remove(id: number) {
-    const index = this.animatronics.findIndex((item) => item.id === id);
-    if (index === -1) {
+  // Soft Delete: Pindahkan ke Trash (isDeleted = true)
+  async remove(id: number) {
+    const existing = await this.prisma.animatronic.findFirst({
+      where: { id, isDeleted: false },
+    });
+
+    if (!existing) {
       throw new NotFoundException(
         `Gagal menghapus: Animatronic dengan ID #${id} tidak ditemukan.`,
       );
     }
 
-    const [deletedItem] = this.animatronics.splice(index, 1);
-    this.trash.unshift(deletedItem);
+    const deletedItem = await this.prisma.animatronic.update({
+      where: { id },
+      data: { isDeleted: true },
+    });
 
+    const formatted = this.formatRecord(deletedItem);
     return {
-      message: `Data "${deletedItem.name}" (ID #${id}) dipindahkan ke Trash.`,
-      deleted: deletedItem,
+      message: `Data "${formatted.name}" (ID #${id}) dipindahkan ke Trash.`,
+      deleted: formatted,
     };
   }
 
   // --- FITUR TRASH / RECYCLE BIN ---
 
-  findAllTrash(): Animatronic[] {
-    return this.trash;
+  async findAllTrash() {
+    const trashed = await this.prisma.animatronic.findMany({
+      where: { isDeleted: true },
+      orderBy: { updatedAt: 'desc' },
+    });
+
+    return trashed.map((item) => this.formatRecord(item));
   }
 
-  restoreFromTrash(id: number) {
-    const index = this.trash.findIndex((item) => item.id === id);
-    if (index === -1) {
+  async restoreFromTrash(id: number) {
+    const itemToRestore = await this.prisma.animatronic.findFirst({
+      where: { id, isDeleted: true },
+    });
+
+    if (!itemToRestore) {
       throw new NotFoundException(
         `Item ID #${id} tidak ditemukan di dalam Trash.`,
       );
     }
 
-    const itemToRestore = this.trash[index];
+    const isDuplicateActive = await this.prisma.animatronic.findFirst({
+      where: {
+        isDeleted: false,
+        name: {
+          equals: itemToRestore.name,
+          mode: 'insensitive',
+        },
+      },
+    });
 
-    // Cek jika ada nama sama yang baru saja dibuat di arsip aktif
-    const isDuplicateActive = this.animatronics.some(
-      (item) => item.name.toLowerCase() === itemToRestore.name.toLowerCase(),
-    );
     if (isDuplicateActive) {
       throw new ConflictException(
         `Tidak dapat mengembalikan "${itemToRestore.name}" karena nama tersebut sudah aktif di Archives.`,
       );
     }
 
-    this.trash.splice(index, 1);
-    this.animatronics.push(itemToRestore);
-    // Urutkan kembali berdasarkan ID agar rapi
-    this.animatronics.sort((a, b) => a.id - b.id);
+    const restored = await this.prisma.animatronic.update({
+      where: { id },
+      data: { isDeleted: false },
+    });
 
+    const formatted = this.formatRecord(restored);
     return {
-      message: `Data "${itemToRestore.name}" (ID #${id}) berhasil dikembalikan ke Archives.`,
-      restored: itemToRestore,
+      message: `Data "${formatted.name}" (ID #${id}) berhasil dikembalikan ke Archives.`,
+      restored: formatted,
     };
   }
 
-  permanentDeleteFromTrash(id: number) {
-    const index = this.trash.findIndex((item) => item.id === id);
-    if (index === -1) {
+  async permanentDeleteFromTrash(id: number) {
+    const item = await this.prisma.animatronic.findFirst({
+      where: { id, isDeleted: true },
+    });
+
+    if (!item) {
       throw new NotFoundException(
         `Item ID #${id} tidak ditemukan di dalam Trash.`,
       );
     }
 
-    const [removed] = this.trash.splice(index, 1);
+    await this.prisma.animatronic.delete({
+      where: { id },
+    });
+
     return {
-      message: `Data "${removed.name}" (ID #${id}) dihapus permanen.`,
+      message: `Data "${item.name}" (ID #${id}) dihapus permanen.`,
     };
   }
 
-  emptyTrash() {
-    this.trash = [];
+  async emptyTrash() {
+    await this.prisma.animatronic.deleteMany({
+      where: { isDeleted: true },
+    });
+
     return {
       message: 'Seluruh isi Trash berhasil dikosongkan.',
     };
+  }
+
+  // Poin 6 (Opsional): Query lanjutan statistik (count & groupBy)
+  async getStats() {
+    const totalActive = await this.prisma.animatronic.count({
+      where: { isDeleted: false },
+    });
+    const totalTrash = await this.prisma.animatronic.count({
+      where: { isDeleted: true },
+    });
+    const byStatus = await this.prisma.animatronic.groupBy({
+      by: ['status'],
+      where: { isDeleted: false },
+      _count: { status: true },
+    });
+
+    return { totalActive, totalTrash, byStatus };
   }
 }

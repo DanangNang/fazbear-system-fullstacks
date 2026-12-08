@@ -1,0 +1,22 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Animatronic {
+  id           Int      @id @default(autoincrement())
+  name         String
+  form         String
+  seriesGame   String?
+  threatLevel  Int      @default(1)
+  status       String   @default("Normal")
+  isPossessed  Boolean  @default(false)
+  behaviorNote String?
+  imageUrl     String?  @db.Text
+  isDeleted    Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
