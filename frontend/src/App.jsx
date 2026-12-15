@@ -115,9 +115,17 @@ const DEMO_ALL_TOOLS = [
 ];
 
 export default function App() {
-  const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [guardName, setGuardName] = useState('');
-  const [guardId, setSecurityId] = useState('');
+  const [token, setToken] = useState(() => localStorage.getItem('fazbear_token') || '');
+  const [guardName, setGuardName] = useState(() => {
+    const saved = localStorage.getItem('fazbear_user');
+    return saved ? JSON.parse(saved).guardName : '';
+  });
+  const [guardId, setSecurityId] = useState(() => {
+    const saved = localStorage.getItem('fazbear_user');
+    return saved ? JSON.parse(saved).username.toUpperCase() : '';
+  });
+  const isLoggedIn = Boolean(token);
+
   const [activeTab, setActiveTab] = useState('dashboard');
   const [isProfileOpen, setIsProfileOpen] = useState(false);
 
@@ -129,7 +137,6 @@ export default function App() {
     return saved ? JSON.parse(saved) : [];
   });
 
-  // Cek apakah akun yang sedang login adalah Quick Demo Personnel: Nearbys (FAZ-0001)
   const isDemoFullAccess = useMemo(() => {
     return (
       guardName.trim().toLowerCase() === 'nearbys' &&
@@ -137,7 +144,6 @@ export default function App() {
     );
   }, [guardName, guardId]);
 
-  // Gabungkan data backend dengan seluruh preset jika akun adalah Nearbys (FAZ-0001)
   const effectiveAnimatronics = useMemo(() => {
     if (!isDemoFullAccess) return animatronics;
 
@@ -148,7 +154,6 @@ export default function App() {
     return [...animatronics, ...missingPresets];
   }, [animatronics, isDemoFullAccess]);
 
-  // Gabungkan tools tersimpan dengan seluruh preset tools jika akun adalah Nearbys (FAZ-0001)
   const effectiveTools = useMemo(() => {
     if (!isDemoFullAccess) return tools;
 
@@ -159,15 +164,36 @@ export default function App() {
     return [...tools, ...missingTools];
   }, [tools, isDemoFullAccess]);
 
-  // Ambil data dari Backend NestJS
+  const handleLogout = useCallback(() => {
+    localStorage.removeItem('fazbear_token');
+    localStorage.removeItem('fazbear_user');
+    setToken('');
+    setGuardName('');
+    setSecurityId('');
+    setAnimatronics([]);
+    setIsProfileOpen(false);
+    setActiveTab('dashboard');
+  }, []);
+
+  // Ambil data dari Backend NestJS dengan header Authorization: Bearer <token>
   const fetchAnimatronics = useCallback(async () => {
+    if (!token) return;
     setIsLoadingArchives(true);
     try {
-      const response = await fetch(API_URL);
+      const response = await fetch(API_URL, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      if (response.status === 401) {
+        handleLogout();
+        return;
+      }
+
       if (!response.ok) throw new Error('Gagal mengambil data dari server NestJS');
       const data = await response.json();
 
-      // Mapping seriesGame dari backend agar tetap kompatibel dengan SeriesGameSection & MapSection
       const normalized = data.map((item) => ({
         ...item,
         series: item.seriesGame,
@@ -178,7 +204,7 @@ export default function App() {
     } finally {
       setIsLoadingArchives(false);
     }
-  }, []);
+  }, [token, handleLogout]);
 
   useEffect(() => {
     fetchAnimatronics();
@@ -188,24 +214,25 @@ export default function App() {
     localStorage.setItem('fazbear_tools', JSON.stringify(tools));
   }, [tools]);
 
-  const handleLogin = ({ name, id }) => {
+  const handleLogin = ({ name, id, token: jwtToken }) => {
     setGuardName(name);
     setSecurityId(id);
-    setIsLoggedIn(true);
-    setActiveTab('dashboard');
-  };
-
-  const handleLogout = () => {
-    setIsLoggedIn(false);
-    setGuardName('');
-    setSecurityId('');
-    setIsProfileOpen(false);
+    setToken(jwtToken);
     setActiveTab('dashboard');
   };
 
   if (!isLoggedIn) {
     return <LoginPage onLogin={handleLogin} />;
   }
+
+  {activeTab === 'archives' && (
+            <ArchivesSection
+              animatronics={effectiveAnimatronics}
+              onRefresh={fetchAnimatronics}
+              isLoading={isLoadingArchives}
+              token={token}
+            />
+          )}
 
   return (
     <div className="min-h-screen bg-[#0A0A0A] text-[#F5F5F5] flex flex-col relative selection:bg-[#EA580C] selection:text-white">

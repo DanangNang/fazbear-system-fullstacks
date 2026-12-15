@@ -7,11 +7,14 @@ import {
   ParseIntPipe,
   Patch,
   Post,
+  UseGuards,
 } from '@nestjs/common';
+import { JwtAuthGuard } from '../auth/jwt-auth.guard';
 import { AnimatronicsService } from './animatronics.service';
 import { CreateAnimatronicDto } from './dto/create-animatronic.dto';
 import { UpdateAnimatronicDto } from './dto/update-animatronic.dto';
 
+@UseGuards(JwtAuthGuard)
 @Controller('animatronics')
 export class AnimatronicsController {
   constructor(private readonly animatronicsService: AnimatronicsService) { }

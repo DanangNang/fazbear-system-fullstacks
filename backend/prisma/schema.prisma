@@ -20,3 +20,11 @@ model Animatronic {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
+
+model User {
+  id        Int      @id @default(autoincrement())
+  username  String   @unique
+  guardName String
+  password  String
+  createdAt DateTime @default(now())
+}

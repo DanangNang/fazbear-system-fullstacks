@@ -65,8 +65,12 @@ const compressImageFile = (file) =>
         reader.readAsDataURL(file);
     });
 
-export default function ArchivesSection({ animatronics, onRefresh, isLoading }) {
+export default function ArchivesSection({ animatronics, onRefresh, isLoading, token }) {
     const fileInputRef = useRef(null);
+    const authHeaders = (withJson = false) => ({
+        ...(withJson ? { 'Content-Type': 'application/json' } : {}),
+        Authorization: `Bearer ${token || localStorage.getItem('fazbear_token') || ''}`,
+    });
 
     const [activeView, setActiveView] = useState('ACTIVE');
     const [trashItems, setTrashItems] = useState([]);
@@ -94,11 +98,9 @@ export default function ArchivesSection({ animatronics, onRefresh, isLoading }) 
 
     const fetchTrashItems = async () => {
         try {
-            const res = await fetch(`${API_URL}/trash/all`);
-            if (res.ok) {
-                const data = await res.json();
-                setTrashItems(data);
-            }
+            const res = await fetch(`${API_URL}/trash/all`, {
+                headers: authHeaders(),
+            });
         } catch {
             // Abaikan error sementara
         }
@@ -142,7 +144,7 @@ export default function ArchivesSection({ animatronics, onRefresh, isLoading }) 
         try {
             const response = await fetch(API_URL, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: authHeaders(true),
                 body: JSON.stringify({
                     name: name.trim(),
                     form: finalForm,
@@ -204,7 +206,7 @@ export default function ArchivesSection({ animatronics, onRefresh, isLoading }) 
         try {
             const response = await fetch(`${API_URL}/${editingItem.id}`, {
                 method: 'PATCH',
-                headers: { 'Content-Type': 'application/json' },
+                headers: authHeaders(true),
                 body: JSON.stringify({
                     name: editingItem.name.trim(),
                     form: finalForm,
@@ -246,6 +248,7 @@ export default function ArchivesSection({ animatronics, onRefresh, isLoading }) 
         try {
             const response = await fetch(`${API_URL}/${deletingItem.id}`, {
                 method: 'DELETE',
+                headers: authHeaders(),
             });
 
             if (!response.ok) {
@@ -270,6 +273,7 @@ export default function ArchivesSection({ animatronics, onRefresh, isLoading }) 
         try {
             const response = await fetch(`${API_URL}/trash/${id}/restore`, {
                 method: 'POST',
+                headers: authHeaders(),
             });
             const data = await response.json();
             if (!response.ok) {
@@ -288,6 +292,7 @@ export default function ArchivesSection({ animatronics, onRefresh, isLoading }) 
         try {
             const response = await fetch(`${API_URL}/trash/${id}`, {
                 method: 'DELETE',
+                headers: authHeaders(),
             });
             if (response.ok) {
                 await fetchTrashItems();
@@ -302,6 +307,7 @@ export default function ArchivesSection({ animatronics, onRefresh, isLoading }) 
         try {
             const response = await fetch(`${API_URL}/trash/empty`, {
                 method: 'DELETE',
+                headers: authHeaders(),
             });
             if (response.ok) {
                 await fetchTrashItems();
