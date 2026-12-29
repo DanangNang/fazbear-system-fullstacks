@@ -16,9 +16,12 @@ import {
     RotateCcw,
     ArchiveRestore,
     ShieldCheck,
+    Sparkles,
+    MapPin,
 } from 'lucide-react';
 
 const API_URL = 'http://localhost:3000/animatronics';
+const AI_API_URL = 'http://localhost:3000/ai/parse-animatronic';
 
 const FORM_OPTIONS = ['Bear', 'Rabbit', 'Chicken', 'Fox', 'Things', 'Other'];
 const OTHER_FORM_PRESETS = ['Human Robot', 'Frog', 'Pig', 'Hippo', 'Wolf', 'Gator'];
@@ -67,6 +70,7 @@ const compressImageFile = (file) =>
 
 export default function ArchivesSection({ animatronics, onRefresh, isLoading, token }) {
     const fileInputRef = useRef(null);
+    const aiFileInputRef = useRef(null);
     const authHeaders = (withJson = false) => ({
         ...(withJson ? { 'Content-Type': 'application/json' } : {}),
         Authorization: `Bearer ${token || localStorage.getItem('fazbear_token') || ''}`,
@@ -83,7 +87,14 @@ export default function ArchivesSection({ animatronics, onRefresh, isLoading, to
     const [threatLevel, setThreatLevel] = useState(5);
     const [entityStatus, setEntityStatus] = useState('Possessed'); // 'Possessed' | 'Normal' | 'Pasif'
     const [behaviorNote, setBehaviorNote] = useState('');
+    const [location, setLocation] = useState('');
     const [imageUrl, setImageUrl] = useState('');
+
+    // State AI Draft Assistant (Human-in-the-Loop)
+    const [aiRawText, setAiRawText] = useState('');
+    const [aiImageBase64, setAiImageBase64] = useState('');
+    const [isAiLoading, setIsAiLoading] = useState(false);
+    const [aiNotice, setAiNotice] = useState('');
 
     // State feedback error & loading
     const [apiError, setApiError] = useState('');
@@ -101,6 +112,10 @@ export default function ArchivesSection({ animatronics, onRefresh, isLoading, to
             const res = await fetch(`${API_URL}/trash/all`, {
                 headers: authHeaders(),
             });
+            if (res.ok) {
+                const data = await res.json();
+                setTrashItems(Array.isArray(data) ? data : []);
+            }
         } catch {
             // Abaikan error sementara
         }
@@ -129,6 +144,81 @@ export default function ArchivesSection({ animatronics, onRefresh, isLoading, to
         }
     };
 
+    // Upload foto khusus untuk input AI (dikompresi agar aman dari batas DTO backend)
+    const handleAiImageUpload = async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) {
+            setAiImageBase64('');
+            return;
+        }
+        if (!file.type.startsWith('image/')) {
+            setApiError('File foto untuk AI harus berupa gambar (JPG, PNG, WEBP).');
+            return;
+        }
+        try {
+            const compressed = await compressImageFile(file);
+            setAiImageBase64(compressed);
+        } catch {
+            setApiError('Gagal memproses foto untuk analisis AI.');
+        }
+    };
+
+    // AI DRAFT AUTO-FILL -> POST /ai/parse-animatronic (TIDAK langsung simpan ke DB)
+    const handleAiAutoFill = async () => {
+        if (!aiRawText.trim()) {
+            setApiError('Masukkan teks laporan shift malam terlebih dahulu.');
+            return;
+        }
+
+        setApiError('');
+        setAiNotice('');
+        setIsAiLoading(true);
+
+        try {
+            const res = await fetch(AI_API_URL, {
+                method: 'POST',
+                headers: authHeaders(true),
+                body: JSON.stringify({
+                    rawText: aiRawText.trim(),
+                    ...(aiImageBase64 ? { imageBase64: aiImageBase64 } : {}),
+                }),
+            });
+
+            const data = await res.json();
+            if (!res.ok) {
+                const msg = Array.isArray(data.message)
+                    ? data.message.join(' | ')
+                    : data.message || 'Gagal memproses laporan dengan AI.';
+                setApiError(msg);
+                return;
+            }
+
+            // Human-in-the-Loop: hanya mengisi DRAF form
+            setName(data.name || '');
+            setFormType(data.form || 'Other');
+            setCustomForm(data.customForm || '');
+            setSeries(data.seriesGame || 'FNAF 1');
+            setThreatLevel(data.threatLevel ?? 5);
+            setEntityStatus(data.status || 'Normal');
+            setBehaviorNote(data.behaviorNote || '');
+            setLocation(data.location || '');
+
+            if (aiImageBase64) {
+                setImageUrl(aiImageBase64);
+            }
+
+            setAiNotice(
+                data.usedFallback
+                    ? 'Draf terisi dengan nilai fallback aman. Periksa kembali semua kolom sebelum menekan "Tambah ke Archives".'
+                    : 'Draf berhasil diisi oleh AI! Periksa nama, form, threat, status, lokasi, dan catatan sebelum menyimpan.'
+            );
+        } catch {
+            setApiError('Tidak dapat terhubung ke endpoint AI di server Backend (port 3000).');
+        } finally {
+            setIsAiLoading(false);
+        }
+    };
+
     // CREATE -> POST /animatronics
     const handleAddSubmit = async (e) => {
         e.preventDefault();
@@ -137,6 +227,13 @@ export default function ArchivesSection({ animatronics, onRefresh, isLoading, to
             setApiError('Harap lengkapi Nama, Form/Klasifikasi, dan Series Game.');
             return;
         }
+
+        const finalBehaviorNote = [
+            location.trim() ? `[Lokasi: ${location.trim()}]` : '',
+            behaviorNote.trim(),
+        ]
+            .filter(Boolean)
+            .join(' ');
 
         setApiError('');
         setIsSubmitting(true);
@@ -152,7 +249,7 @@ export default function ArchivesSection({ animatronics, onRefresh, isLoading, to
                     threatLevel: Number(threatLevel),
                     isPossessed: entityStatus === 'Possessed',
                     status: entityStatus,
-                    behaviorNote: behaviorNote.trim() || undefined,
+                    behaviorNote: finalBehaviorNote || undefined,
                     imageUrl: imageUrl || undefined,
                 }),
             });
@@ -174,8 +271,13 @@ export default function ArchivesSection({ animatronics, onRefresh, isLoading, to
             setThreatLevel(5);
             setEntityStatus('Possessed');
             setBehaviorNote('');
+            setLocation('');
             setImageUrl('');
+            setAiRawText('');
+            setAiImageBase64('');
+            setAiNotice('');
             if (fileInputRef.current) fileInputRef.current.value = '';
+            if (aiFileInputRef.current) aiFileInputRef.current.value = '';
             await onRefresh();
             await fetchTrashItems();
         } catch {
@@ -352,7 +454,7 @@ export default function ArchivesSection({ animatronics, onRefresh, isLoading, to
                             Animatronic Archives
                         </h1>
                         <p className="text-xs sm:text-sm text-[#A3A3A3] mt-1">
-                            Kelola catatan entitas animatronik, unggah foto dokumentasi, dan pulihkan data terhapus melalui Trash Bin.
+                            Kelola catatan entitas animatronik, unggah foto dokumentasi, dan gunakan AI Draft Assistant sebelum menyimpan ke database.
                         </p>
                     </div>
 
@@ -431,6 +533,80 @@ export default function ArchivesSection({ animatronics, onRefresh, isLoading, to
                                 <span className="w-2 h-2 rounded-full bg-[#EA580C]" />
                                 Daftarkan Animatronic Baru
                             </h2>
+                        </div>
+
+                        {/* AI Draft Assistant (Human-in-the-Loop) */}
+                        <div className="mb-5 p-4 rounded-lg bg-[#0A0A0A] border border-[#EA580C]/50 space-y-3">
+                            <div className="flex flex-wrap items-center justify-between gap-2">
+                                <label className="inline-flex items-center gap-1.5 text-xs font-mono text-[#FB923C] uppercase font-semibold">
+                                    <Sparkles className="w-3.5 h-3.5" />
+                                    <span>AI Draft Assistant (Teks + Opsional Foto)</span>
+                                </label>
+                                <span className="text-[10px] font-mono text-[#A3A3A3] uppercase px-2 py-0.5 rounded bg-[#141414] border border-[#2E2E2E]">
+                                    Human-in-the-Loop
+                                </span>
+                            </div>
+
+                            <textarea
+                                rows={3}
+                                value={aiRawText}
+                                onChange={(e) => setAiRawText(e.target.value)}
+                                placeholder='Contoh: "aku baru saja menemukan animatronic beruang, kemungkinan tingkatan nya 5, dia berbahaya, berdiri dengan mata hitam putih dan menyanyikan lagu, ku namain Fazbear, dia berada di main stage dan berdiri di tengah"'
+                                className="w-full px-3.5 py-2.5 rounded-lg bg-[#141414] border border-[#2E2E2E] focus:border-[#EA580C] focus:outline-none text-xs sm:text-sm text-[#F5F5F5] placeholder-[#525252]"
+                            />
+
+                            <div className="flex flex-wrap items-center justify-between gap-3">
+                                <div className="flex items-center gap-2">
+                                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#141414] hover:bg-[#1F1F1F] border border-[#2E2E2E] hover:border-[#EA580C] text-[11px] font-mono text-[#F5F5F5] cursor-pointer transition-colors">
+                                        <ImagePlus className="w-3.5 h-3.5 text-[#EA580C]" />
+                                        <span>{aiImageBase64 ? 'Ganti Foto AI' : 'Lampirkan Foto (Opsional)'}</span>
+                                        <input
+                                            ref={aiFileInputRef}
+                                            type="file"
+                                            accept="image/*"
+                                            onChange={handleAiImageUpload}
+                                            className="hidden"
+                                        />
+                                    </label>
+                                    {aiImageBase64 && (
+                                        <div className="flex items-center gap-1.5">
+                                            <img
+                                                src={aiImageBase64}
+                                                alt="Preview AI"
+                                                className="w-8 h-8 rounded object-cover border border-[#EA580C]/60"
+                                            />
+                                            <button
+                                                type="button"
+                                                onClick={() => {
+                                                    setAiImageBase64('');
+                                                    if (aiFileInputRef.current) aiFileInputRef.current.value = '';
+                                                }}
+                                                className="text-[#A3A3A3] hover:text-red-400 cursor-pointer"
+                                            >
+                                                <X className="w-3.5 h-3.5" />
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <button
+                                    type="button"
+                                    onClick={handleAiAutoFill}
+                                    disabled={isAiLoading}
+                                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#EA580C]/20 hover:bg-[#EA580C] border border-[#EA580C] text-[#FB923C] hover:text-white text-xs font-mono font-semibold uppercase cursor-pointer transition-colors disabled:opacity-50"
+                                >
+                                    <Sparkles className="w-3.5 h-3.5" />
+                                    <span>{isAiLoading ? 'Memproses AI...' : 'Isi Draf dengan AI'}</span>
+                                </button>
+                            </div>
+
+                            <p className="text-[11px] font-mono text-[#737373]">
+                                * Hasil AI hanya mengisi draf form di bawah. Data tidak otomatis disimpan ke PostgreSQL sebelum kamu menekan tombol konfirmasi.
+                            </p>
+
+                            {aiNotice && (
+                                <p className="text-xs font-mono text-emerald-400">{aiNotice}</p>
+                            )}
                         </div>
 
                         <form onSubmit={handleAddSubmit} className="grid grid-cols-1 md:grid-cols-4 gap-4">
@@ -544,7 +720,7 @@ export default function ArchivesSection({ animatronics, onRefresh, isLoading, to
                                 />
                             </div>
 
-                            {/* Status Entitas (Termasuk Pasif) */}
+                            {/* Status Entitas */}
                             <div>
                                 <label className="block text-xs font-mono text-[#A3A3A3] uppercase mb-1.5">
                                     Status Entitas
@@ -560,14 +736,29 @@ export default function ArchivesSection({ animatronics, onRefresh, isLoading, to
                                 </select>
                             </div>
 
-                            {/* Catatan Perilaku */}
+                            {/* Posisi / Lokasi */}
                             <div className="md:col-span-2">
+                                <label className="inline-flex items-center gap-1 text-xs font-mono text-[#A3A3A3] uppercase mb-1.5">
+                                    <MapPin className="w-3.5 h-3.5 text-[#EA580C]" />
+                                    <span>Posisi / Lokasi Terakhir (Opsional)</span>
+                                </label>
+                                <input
+                                    type="text"
+                                    placeholder="Contoh: Main Stage, berdiri di tengah"
+                                    value={location}
+                                    onChange={(e) => setLocation(e.target.value)}
+                                    className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-[#2E2E2E] focus:border-[#EA580C] focus:outline-none text-sm text-[#F5F5F5] placeholder-[#525252]"
+                                />
+                            </div>
+
+                            {/* Catatan Perilaku */}
+                            <div className="md:col-span-4">
                                 <label className="block text-xs font-mono text-[#A3A3A3] uppercase mb-1.5">
                                     Catatan Perilaku (Opsional)
                                 </label>
                                 <input
                                     type="text"
-                                    placeholder="Contoh: Membantu pemain di panggung utama..."
+                                    placeholder="Contoh: Berdiri dengan mata hitam putih dan menyanyikan sebuah lagu..."
                                     value={behaviorNote}
                                     onChange={(e) => setBehaviorNote(e.target.value)}
                                     className="w-full px-3.5 py-2.5 rounded-lg bg-[#0A0A0A] border border-[#2E2E2E] focus:border-[#EA580C] focus:outline-none text-sm text-[#F5F5F5] placeholder-[#525252]"
